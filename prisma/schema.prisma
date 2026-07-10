@@ -1,0 +1,113 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+ 
+}
+
+enum CompanyStatus {
+  ACTIVE
+  PASSIVE
+}
+
+enum FacilityType {
+  PLAZA
+  SHOPPING_MALL
+  RESIDENTIAL
+  HOSPITAL
+  HOTEL
+  FACTORY
+  CAMPUS
+}
+
+model Tenant {
+  id        String   @id @default(uuid())
+  name      String
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  companies Company[]
+}
+
+model Company {
+  id         String        @id @default(uuid())
+  tenantId   String
+  name       String
+  code       String        @unique
+  status     CompanyStatus @default(ACTIVE)
+
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  tenant      Tenant      @relation(fields: [tenantId], references: [id])
+  facilities  Facility[]
+}
+
+model Facility {
+  id          String @id @default(uuid())
+
+  companyId   String
+
+  name        String
+  code        String
+
+  type        FacilityType
+
+  address     String?
+
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  company      Company     @relation(fields: [companyId], references: [id])
+
+  buildings    Building[]
+}
+
+model Building {
+
+  id String @id @default(uuid())
+
+  facilityId String
+
+  name String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  facility Facility @relation(fields: [facilityId], references: [id])
+
+  floors Floor[]
+}
+
+model Floor {
+
+  id String @id @default(uuid())
+
+  buildingId String
+
+  name String
+
+  level Int
+
+  building Building @relation(fields: [buildingId], references: [id])
+
+  spaces Space[]
+}
+
+model Space {
+
+  id String @id @default(uuid())
+
+  floorId String
+
+  code String
+
+  name String
+
+  area Decimal?
+
+  floor Floor @relation(fields: [floorId], references: [id])
+}
